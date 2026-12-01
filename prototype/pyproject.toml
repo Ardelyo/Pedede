@@ -1,0 +1,20 @@
+[project]
+name = "pedede-proto"
+version = "0.1.0"
+description = "M0 prototype: on-device-style gallery organizer (timeline, scenes, labels) on a desktop"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy", "scipy", "scikit-learn", "pillow", "pillow-heif", "opencv-python-headless",
+]
+
+[project.optional-dependencies]
+ml = ["torch", "sentence-transformers", "transformers", "accelerate"]
+dev = ["pytest"]
+
+[project.scripts]
+pedede-proto = "pedede_proto.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["model: needs the real EmbeddingGemma 2 weights (slow)"]
+addopts = "-m 'not model'"

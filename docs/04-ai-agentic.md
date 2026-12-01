@@ -17,7 +17,7 @@
 | Embedding ringan (tier C) | MobileCLIP2-S0 (encoder gambar 11,4M param) | LiteRT | ⚠️ Lisensi `apple-amlr`, bukan Apache. Wajib dicek legal sebelum dikirim. Alternatif: EmbeddingGemma 2 di CPU dengan 128 dim dan batch kecil. |
 | Pendukung | ML Kit Face Detection, Text Recognition | Bundled | Sinyal "ada wajah", "dokumen/teks" |
 
-**Koreksi atas catatan sebelumnya:** angka 270M (teks) / 440M (teks + visi) per encoder **tidak ditemukan** di posting resmi Google. Yang resmi adalah total 740M dan desain modular. Klaim sampling video "1 frame per detik" juga belum terverifikasi. Pedede tetap mengambil keyframe sendiri (§3.3), jadi tidak bergantung pada angka itu.
+**Ukuran encoder & video (terverifikasi di M0):** model card Hugging Face `google/embeddinggemma-2` mencantumkan pemuatan modular: teks saja 270M, teks + visi **440M**, teks + audio 570M, penuh 740M. Saat prototipe dimuat dengan `config_kwargs={"audio_config": None}`, jumlah parameternya terukur **439M**. Konfigurasi prosesor video memakai `fps: 1` secara default, dan prosesor gambar memakai `max_soft_tokens: 280`, yang bisa diturunkan ke 70. Lihat [hasil M0](../prototype/RESULTS.md).
 
 ## 3. Pipeline AI per tahap
 
@@ -45,7 +45,7 @@ Mode adaptif (opsional): `gap = clamp(4 × median jeda harian, 20, 120) menit`. 
 ### 3.3 Video → shot: `ShotDetector`
 1. Ambil frame kecil (160 px) pada 2 fps lewat `MediaMetadataRetriever.getScaledFrameAtTime` (batch).
 2. Hitung histogram HSV 16×4×4 per frame dan jarak chi-square antar frame berurutan.
-3. Batas shot terdeteksi bila jarak > `μ + 3σ` (adaptif per video) dan shot ≥ 1,0 detik.
+3. Batas shot terdeteksi bila jarak > `max(median + 3·MAD·1,4826, 0,3)` (adaptif per video dan robust: potongan shot tidak ikut menaikkan ambang) dan shot ≥ 1,0 detik.
 4. Keyframe per shot: frame tengah. Untuk shot > 10 detik, ambil juga 1 keyframe per 5 detik (maksimal 8 keyframe).
 5. Embedding shot = rata-rata embedding keyframe (dinormalisasi). Untuk mode video penuh di EmbeddingGemma 2, gunakan chunk ≤ 58 frame per panggilan.
 6. (Opsional, tier A) Embedding audio per shot. Kemiripan dengan prompt "seseorang berbicara dalam wawancara" ditambah adanya wajah stabil menghasilkan sinyal **Interview**.
@@ -61,7 +61,7 @@ interface Embedder : AutoCloseable {
 // Implementasi: LiteRtEmbedder (default), MlKitEmbedder (bila AICore + preview tersedia),
 //               MobileClipEmbedder (tier C, bila lisensi lolos), FakeEmbedder (tes)
 ```
-- Input gambar: thumbnail dengan sisi pendek 384 px (anggaran token visi kecil). Ukuran tepat ditentukan dari benchmark M0.
+- Input gambar: thumbnail sisi panjang 768 px dengan **anggaran token visi 70** (`max_soft_tokens`). Di M0, anggaran 70 sekitar 6× lebih cepat daripada default 280, dengan embedding yang masih ~0,985 mirip (cos).
 - Simpan **256 dim** (MRL), L2-normalisasi, kuantisasi int8 per vektor (`scale = max|v| / 127`).
 - Batch 16–32 dan maksimal 2 batch di memori sekaligus.
 - `modelSig` wajib disimpan. Bila model berganti, lakukan reindex (embedding beda versi tidak bisa dibandingkan).
@@ -73,7 +73,7 @@ Di dalam setiap sesi (n biasanya < 500, jadi O(n²) aman):
 d(i,j) = α·(1 − cos(e_i, e_j)) + β·min(1, |t_i − t_j| / T) + γ·min(1, geo(i,j) / G)
 default: α = 0.70, β = 0.20, γ = 0.10, T = 30 menit, G = 500 m
 ```
-- **Agglomerative clustering, average linkage**, berhenti pada jarak `τ` (default **0,35**, dituning di M0).
+- **Agglomerative clustering, average linkage**, berhenti pada jarak `τ`. τ **wajib dikalibrasi per embedder**: EmbeddingGemma 2 (70 token, 256 dim) → **τ = 0,18, min_size = 3**; baseline histogram warna → 0,35. Nilai 0,35 membuat EmbeddingGemma menggabung 27 scene menjadi 7 folder.
 - **Kendala kontiguitas (mode Timeline/Laporan):** hanya cluster yang bersebelahan dalam waktu yang boleh digabung, sehingga hasilnya tetap berupa potongan kronologis. Mode Kategori/Bin mematikan kendala ini dan mengizinkan penggabungan lintas sesi.
 - Burst/duplikat (dHash Hamming ≤ 6 dan Δt ≤ 10 detik) diciutkan menjadi satu wakil sebelum clustering, lalu anggotanya dikembalikan setelahnya.
 - Cluster dengan < 3 item yang menempel pada cluster tetangga (d < τ × 1,3) digabung. Sisanya masuk "Lainnya" per sesi.
@@ -82,6 +82,7 @@ default: α = 0.70, β = 0.20, γ = 0.10, T = 30 menit, G = 500 m
 - **Label bank** per resep, misalnya Bin Video: `interview`, `b-roll jalan`, `b-roll alam`, `drone/aerial`, `crowd`, `detail/close-up`, `makanan`, `dokumen/teks`, `panggung`, `kendaraan`.
 - Setiap label punya 3–5 template prompt ID dan EN, misalnya *"foto udara dari drone di atas {x}"* / *"an aerial drone shot"*. Embedding teks dirata-rata menjadi **prototipe label**.
 - Skor cluster = cos(centroid, prototipe). Label diterima bila skor ≥ `θ_abs` dan selisih dengan peringkat 2 ≥ `θ_margin`. Jika tidak, folder diberi nama berbasis waktu/tempat, misalnya "Sesi 09.30 – Balai RT".
+- ⚠️ **Temuan M0:** skor teks↔gambar berkumpul di rentang sempit (~0,70–0,80), dan label tertentu ("drone") terlalu sering menang, misalnya pada foto pulau dari laut atau pelabuhan. Label zero-shot baru layak dipakai sebagai **saran nama**, bukan struktur folder, sampai ada kalibrasi: normalisasi skor per label terhadap rata-rata galeri, template yang lebih spesifik, dan dataset uji berlabel.
 - Sinyal non-AI menimpa label: banyak teks hasil OCR → `dokumen`; asal screenshot → `screenshot`; drone (model kamera DJI) → `drone/aerial`.
 
 ### 3.7 Foto terbaik: `BestShotRanker`

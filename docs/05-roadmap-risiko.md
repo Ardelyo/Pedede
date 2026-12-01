@@ -4,7 +4,7 @@
 
 | Milestone | Durasi | Hasil yang bisa dipakai | Kriteria selesai |
 |---|---|---|---|
-| **M0 — Spike & Prototipe Python** | 2 minggu | Skrip laptop: EXIF timeline → EmbeddingGemma 2 → cluster → label zero-shot pada footage asli | Pairwise F1 ≥ 0,7 pada ≥ 2 acara; parameter τ/α/β/γ dan dimensi (128/256) diputuskan; benchmark model di 1 HP lewat AI Edge Gallery / sampel LiteRT-LM |
+| **M0 — Spike & Prototipe Python** | 2 minggu | Skrip laptop: EXIF timeline → EmbeddingGemma 2 → cluster → label zero-shot pada footage asli | Pairwise F1 ≥ 0,7 pada ≥ 2 acara; parameter τ/α/β/γ dan dimensi (128/256) diputuskan; benchmark model di 1 HP lewat AI Edge Gallery / sampel LiteRT-LM. **Status: prototipe selesai, dan benchmark sintetis lolos ([prototype/RESULTS.md](../prototype/RESULTS.md)). Masih terbuka: uji pada ≥ 2 acara asli dan benchmark di HP.** |
 | **M1 — Fondasi & Timeline tanpa AI** | 3–4 minggu | APK: izin, scan MediaStore, resolusi waktu, sesi, burst/duplikat, UI proyek dan timeline | Rentang 1.000 item tersusun per hari/sesi dalam < 10 detik; uji unit `:core:organize` hijau ([rencana implementasi](superpowers/plans/2026-12-01-pedede-m1-fondasi-timeline.md)) |
 | **M2 — Pemahaman isi** | 4 minggu | ModelManager (unduh + SHA-256), LiteRtEmbedder, ShotDetector, SceneClusterer, ZeroShotLabeler, BestShotRanker, Review UI, album virtual | Proyek nyata menghasilkan usulan dengan ≤ 20% item perlu dipindah; puncak RAM sesuai tier |
 | **M3 — Otomatisasi** | 3 minggu | Jadwal rolling, Mode Acara, ContentObserver, checkpoint/resume, termal, notifikasi | Proses 2.000 item selesai meski dimatikan paksa 3× di tengah jalan; lolos uji di Xiaomi + Samsung + Oppo |
