@@ -49,8 +49,8 @@ Total ±22–25 minggu. M1 bisa dirilis sebagai "Timeline Organizer" untuk valid
 | Perangkat | Matriks minimal | Pixel (Tensor), Samsung A-series (Exynos/Mali), Xiaomi Redmi (Snapdragon/Adreno atau Helio/Mali), Oppo/Vivo |
 
 ## 5. Pertanyaan terbuka (diputuskan di M0)
-1. Dimensi embedding 128 atau 256: uji trade-off kualitas vs ukuran.
-2. Resolusi thumbnail dan anggaran token visi optimal untuk HP.
+1. ~~Dimensi embedding 128 atau 256~~ → **256** (M0: 128/256 sama di benchmark, 768 tidak lebih baik; 128 untuk tier C).
+2. ~~Anggaran token visi~~ → **70** sebagai default (6× lebih cepat dari 280, akurasi setara di benchmark). Latensi di HP masih harus diukur.
 3. Apakah embedding video native (chunk 58 frame) lebih baik daripada rata-rata keyframe untuk shot pendek?
 4. Apakah sinyal audio cukup untuk membedakan interview dan b-roll di tier A?
 5. Monetisasi: gratis untuk Timeline, berbayar sekali (atau langganan ringan) untuk Laporan PDF, Bin Video, dan perintah agen?
