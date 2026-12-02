@@ -1,5 +1,11 @@
 # Pedede M1 — Fondasi & Timeline tanpa AI: Rencana Implementasi
 
+> **Status: diimplementasikan 2 Des 2026** (`dist/pedede-0.1.0-m1.apk`). Penyimpangan dari rencana:
+> - DI manual (`AppContainer`) sebagai pengganti Hilt, dan JUnit 4 sebagai pengganti JUnit 5, supaya build lebih sederhana. Perilaku tidak berubah.
+> - Filter proyek disimpan sebagai kolom Boolean, bukan JSON (tanpa kotlinx.serialization).
+> - `CreateToTimelineTest` instrumented belum bisa dijalankan karena lingkungan build tidak punya KVM untuk emulator. Sebagai gantinya ada `ScreensRenderTest` (Robolectric, grafis native, Room asli) yang merender 4 layar dan menyimpan screenshot ke `docs/screenshots/`.
+> - Pengujian manual di HP asli (akses parsial, MediaStore sungguhan, build R8) **belum dilakukan**.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** APK Android yang membaca media dari galeri dalam rentang waktu pilihan pengguna, menentukan waktu yang benar, menandai burst/duplikat, dan menampilkannya sebagai timeline Hari → Sesi. Belum memakai AI.
