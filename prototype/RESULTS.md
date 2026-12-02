@@ -67,7 +67,7 @@ Pemeriksaan visual pada data uji: "b-roll jalan" untuk Times Square dan "detail"
 ## Reproduksi
 ```bash
 cd prototype
-.venv/bin/pytest                                   # 63 tes
+.venv/bin/pytest                                   # 70 tes
 .venv/bin/python scripts/make_landmark_benchmark.py demo_data/landmarks_gt
 .venv/bin/python scripts/make_landmark_benchmark.py demo_data/landmarks_holdout --seed 11
 scripts/run_m0_experiments.sh                      # tabel di atas (~35 menit di CPU 4 core)

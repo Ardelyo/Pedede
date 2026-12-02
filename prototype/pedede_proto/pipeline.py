@@ -205,7 +205,10 @@ def organize(raws: list[RawMedia], embedder, opts: Options) -> Proposal:
         chunk = pending[b:b + B]
         imgs, keys = [], []
         for k, path, t in chunk:
-            im = load_image(path, opts.image_side) if t < 0 else grab_frame(path, t)
+            try:
+                im = load_image(path, opts.image_side) if t < 0 else grab_frame(path, t)
+            except Exception:  # unreadable/corrupt file: skip it, never abort the whole run
+                im = None
             if im is None:
                 continue
             if t >= 0:

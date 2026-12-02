@@ -10,6 +10,7 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["torch", "sentence-transformers", "transformers", "accelerate"]
 dev = ["pytest"]
+bench = ["pyarrow", "huggingface_hub"]
 
 [project.scripts]
 pedede-proto = "pedede_proto.cli:main"

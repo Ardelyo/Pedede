@@ -14,8 +14,8 @@ Butuh Python ≥ 3.11 dan `ffmpeg`/`ffprobe`. Model diunduh otomatis dari Huggin
 cd prototype
 python3 -m venv .venv
 .venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # atau build CUDA
-.venv/bin/pip install -e ".[ml,dev]" "sentence-transformers[image]"
-.venv/bin/pytest            # 63 tes, tanpa model (cepat)
+.venv/bin/pip install -e ".[ml,dev,bench]" "sentence-transformers[image]"
+.venv/bin/pytest            # 70 tes, tanpa model (cepat)
 ```
 
 ## Pakai pada footage Anda
